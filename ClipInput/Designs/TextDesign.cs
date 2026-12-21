@@ -23,19 +23,17 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
     private CGameCtnMediaBlockText CreateDigitalTextBlock(bool pressed, Vec4 activeColor)
     {
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
         var color = pressed
             ? new Vec3(activeColor.X, activeColor.Y, activeColor.Z)
             : new Vec3(inactiveColor.X, inactiveColor.Y, inactiveColor.Z);
 
-        return CGameCtnMediaBlockText.Create(effect)
+        return CGameCtnMediaBlockText.Create()
+            .WithEffect(effect)
             .WithColor(color)
             .WithText("⏹")
-            .ForTMUF()
+            .ForTMF()
             .Build();
     }
 
@@ -45,7 +43,7 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
         var key = GetAnalogAccelKeyframe(block, time, value);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
@@ -56,29 +54,27 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
         var key = GetAnalogBrakeKeyframe(block, time, value);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
 
     public override CGameCtnMediaBlockText InitiateAnalogSteer(TimeInt32 time, float value)
     {
-        var effect = CControlEffectSimi.Create()
-           .Centered()
-           .ForTMUF()
-           .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
         var color = new Vec3(steerColor.X, steerColor.Y, steerColor.Z);
 
-        var block = CGameCtnMediaBlockText.Create(effect)
+        var block = CGameCtnMediaBlockText.Create()
+            .WithEffect(effect)
             .WithColor(color)
             .WithText("►")
-            .ForTMUF()
+            .ForTMF()
             .Build();
 
         var key = GetAnalogSteerKeyframe(block, time, value);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
@@ -89,7 +85,7 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
         var key = GetDigitalAccelKeyframe(block, time);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
@@ -100,7 +96,7 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
         var key = GetDigitalBrakeKeyframe(block, time);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
@@ -111,7 +107,7 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
         var key = GetDigitalSteerKeyframe(block, time);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
@@ -125,14 +121,14 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
     {
         var key = GetAnalogAccelKeyframe(block, time, value);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
     }
 
     public override void ApplyAnalogBrake(CGameCtnMediaBlockText block, TimeSingle time, float value)
     {
         var key = GetAnalogBrakeKeyframe(block, time, value);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
     }
 
     public override CControlEffectSimi.Key GetActionSlotKeyframe(CGameCtnMediaBlockText block, TimeSingle time, int index)
@@ -238,27 +234,25 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
     public override void ApplyAnalogSteer(CGameCtnMediaBlockText block, TimeSingle time, float value)
     {
-        block.Effect.Keys.Add(GetAnalogSteerKeyframe(block, time, value));
+        MediaTracker.GetEffectKeys(block).Add(GetAnalogSteerKeyframe(block, time.ToTimeInt32(), value));
     }
 
     public override CGameCtnMediaBlock? InitiateAnalogSteerBack(TimeSingle time)
     {
-        var effect = CControlEffectSimi.Create()
-           .Centered()
-           .ForTMUF()
-           .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
         var color = new Vec3(inactiveColor.X, inactiveColor.Y, inactiveColor.Z);
 
-        var block = CGameCtnMediaBlockText.Create(effect)
+        var block = CGameCtnMediaBlockText.Create()
+            .WithEffect(effect)
             .WithColor(color)
             .WithText("►")
-            .ForTMUF()
+            .ForTMF()
             .Build();
 
-        var key = GetAnalogSteerBackKeyframe(time);
+        var key = GetAnalogSteerBackKeyframe(time.ToTimeInt32());
 
-        effect.Keys.Add(key);
+        effect.Keys!.Add(key);
 
         return block;
     }
@@ -285,15 +279,13 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
     private CGameCtnMediaBlockText CreateAnalogGasBack()
     {
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        return CGameCtnMediaBlockText.Create(effect)
+        return CGameCtnMediaBlockText.Create()
+            .WithEffect(effect)
             .WithColor(new Vec3(inactiveColor.X, inactiveColor.Y, inactiveColor.Z))
             .WithText("⏹")
-            .ForTMUF()
+            .ForTMF()
             .Build();
     }
 
@@ -303,7 +295,7 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
         var key = GetAnalogAccelBackKeyframe(time);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
@@ -314,7 +306,7 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
         var key = GetAnalogBrakeBackKeyframe(time);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
@@ -369,22 +361,20 @@ public class TextDesign : Design<TextDesignSkin, CGameCtnMediaBlockText, CContro
 
     private CGameCtnMediaBlockText InitiateGenericKey(string text, TimeSingle time, bool pressed, Vec2 position, Vec2 scale)
     {
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
         var color = pressed
             ? new Vec3(Config.ActiveColor.X, Config.ActiveColor.Y, Config.ActiveColor.Z)
             : new Vec3(inactiveColor.X, inactiveColor.Y, inactiveColor.Z);
 
-        var block = CGameCtnMediaBlockText.Create(effect)
+        var block = CGameCtnMediaBlockText.Create()
+            .WithEffect(effect)
             .WithColor(color)
             .WithText($"$n$o{text}")
-            .ForTMUF()
+            .ForTMF()
             .Build();
 
-        block.Effect.Keys.Add(new CControlEffectSimi.Key
+        MediaTracker.GetEffectKeys(block).Add(new CControlEffectSimi.Key
         {
             Time = time + Config.StartOffset,
             Depth = 0,

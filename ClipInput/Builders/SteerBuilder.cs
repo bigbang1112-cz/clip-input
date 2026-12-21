@@ -39,7 +39,7 @@ class SteerBuilder : SteerBuilderBase
 
         var steerBlock = startsWithKeyboard
             ? design.InitiateDigitalSteer(earliestInputTime + config.StartOffset, pressed: false)
-            : design.InitiateAnalogSteer(earliestInputTime, value: 0);
+            : design.InitiateAnalogSteer(earliestInputTime.ToTimeInt32(), value: 0);
 
         var keyPressed = analogOnly && startsWithKeyboard ? false : default(bool?);
 

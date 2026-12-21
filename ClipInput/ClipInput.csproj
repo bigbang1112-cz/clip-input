@@ -5,7 +5,7 @@
 		<AssemblyTitle>Clip Input 2</AssemblyTitle>
 		<Authors>Petr 'BigBang1112' Pivoňka</Authors>
 		<Copyright>Copyright © Petr 'BigBang1112' Pivoňka</Copyright>
-		<Version>2.0.20</Version>
+		<Version>2.0.21</Version>
 		<IsTrimmable>true</IsTrimmable>
 	</PropertyGroup>
 
@@ -15,14 +15,15 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <PackageReference Include="GBX.NET" Version="1.2.14" />
-	  <PackageReference Include="GbxToolAPI" Version="1.0.9" />
+	  <PackageReference Include="GBX.NET" Version="2.5.3" />
+	  <PackageReference Include="GBX.NET.Builders" Version="2.5.3" />
+	  <PackageReference Include="GbxToolAPI" Version="2.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -102,7 +102,7 @@ internal class InputTrackBuilder
         return CGameCtnMediaTrack.Create()
             .WithName(name)
             .WithBlocks(blocks)
-            .ForTMUF()
+            .ForTMF()
             .Build();
     }
 }

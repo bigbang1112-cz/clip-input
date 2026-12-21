@@ -16,6 +16,8 @@ namespace ClipInput;
 public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaClip>>, IHasAssets, IConfigurable<ClipInputConfig>
 {
     private readonly CGameCtnReplayRecord? replay;
+    private readonly CGameCtnGhost? validationGhost;
+    private readonly IReadOnlyCollection<IInput>? replayInputs;
     private readonly IReadOnlyCollection<Ghost> ghosts;
     private readonly TimeInt32 endTime;
 
@@ -24,7 +26,9 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
     public ClipInputTool(CGameCtnReplayRecord replay)
     {
         this.replay = replay;
-        (ghosts, endTime) = GetGhostsAndEndTime(replay.GetGhosts(), replay);
+        validationGhost = replay.GetValidationGhost();
+        replayInputs = validationGhost?.Inputs is { IsDefaultOrEmpty: false } inputs ? inputs : null;
+        (ghosts, endTime) = GetGhostsAndEndTime(replay.GetGhosts(), replayInputs);
     }
 
     public ClipInputTool(CGameCtnGhost ghost) : this(Enumerable.Repeat(ghost, 1))
@@ -37,7 +41,7 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
         (this.ghosts, endTime) = GetGhostsAndEndTime(ghosts);
     }
 
-    public ClipInputTool(CGameCtnMediaClip clip) : this(clip.Tracks.SelectMany(x => x.Blocks).OfType<CGameCtnMediaBlockGhost>().Select(x => x.GhostModel))
+    public ClipInputTool(CGameCtnMediaClip clip) : this(clip.GetGhosts())
     {
         
     }
@@ -76,7 +80,7 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
         return "";
     }
 
-    private static (IReadOnlyCollection<Ghost>, TimeInt32 endTime) GetGhostsAndEndTime(IEnumerable<CGameCtnGhost> ghosts, CGameCtnReplayRecord? replay = null)
+    private static (IReadOnlyCollection<Ghost>, TimeInt32 endTime) GetGhostsAndEndTime(IEnumerable<CGameCtnGhost> ghosts, IReadOnlyCollection<IInput>? replayInputs = null)
     {
         var ghostWraps = new List<Ghost>();
 
@@ -96,9 +100,10 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
                 // note
             }
 
-            var inputs = ghost.PlayerInputs?.FirstOrDefault()?.Inputs ?? replay?.Inputs ?? ghost.GetDisplayableInputs().ToList();
+            IReadOnlyCollection<IInput>? playerInputs = ghost.PlayerInputs?.FirstOrDefault()?.Inputs;
+            var inputs = playerInputs ?? replayInputs ?? ghost.GetDisplayInputs().ToArray();
 
-            if (inputs is null || inputs.Count == 0)
+            if (inputs.Count == 0)
             {
                 continue;
             }
@@ -135,17 +140,18 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
         }
 
         var clip = CGameCtnMediaClip.Create()
-            .WithTracks(tracks)
-            .ForTMUF()
+            .WithName("Unnamed clip")
+            .WithTracks(tracks.AsEnumerable())
+            .ForTMF()
             .Build();
 
         var firstGhost = ghosts.FirstOrDefault()?.Object;
 
         var raceTime = firstGhost?.RaceTime;
 
-        if (raceTime is null && replay?.XML is not null)
+        if (raceTime is null && replay?.Xml is not null)
         {
-            var match = GetTimeFromXml().Match(replay.XML);
+            var match = GetTimeFromXml().Match(replay.Xml);
 
             if (match.Success && int.TryParse(match.Groups[1].Value, out var timeInt))
             {
@@ -162,13 +168,16 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
 
         var dir = forManiaPlanet ? "Replays/Clips/ClipInput2" : "Tracks/ClipInput2";
 
-        return new(clip, $"{dir}/{validFileName}", forManiaPlanet);
+        return new(clip, $"{dir}/{validFileName}", forManiaPlanet)
+        {
+            WriteSettings = new() { PackDescVersion = 2 }
+        };
     }
 
     private void GenerateGhostInputs(IList<CGameCtnMediaTrack> tracks, Ghost ghost)
     {
-        var inputs = replay?.Inputs ?? ghost.Inputs;
-        var inputEndTime = replay?.EventsDuration ?? ghost.Object?.EventsDuration;
+        var inputs = replayInputs ?? ghost.Inputs;
+        var inputEndTime = validationGhost?.EventsDuration ?? ghost.Object?.EventsDuration;
 
         var fakeIsRaceRunning = inputs.OfType<FakeIsRaceRunning>().FirstOrDefault();
 
@@ -177,7 +186,7 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
             inputs = inputs.Select(input => input.WithTime(input.Time - fakeIsRaceRunning.Time)).ToList();
         }
 
-        if (replay?.Game == "TmNations" && inputEndTime.HasValue)
+        if (validationGhost?.Validate_ExeVersion == "TmNations" && inputEndTime.HasValue)
         {
             var inputList = inputs.ToList();
             inputList.Add(new FakeFinishLine(inputEndTime.Value, Data: 1));
@@ -278,11 +287,12 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
             return smEndTime;
         }
 
-        var tmEndTime = ghost.SampleData?.Samples.LastOrDefault()?.Time;
+        var samples = ghost.RawData is not null || ghost.CompressedData is not null ? ghost.SampleData : null;
+        var tmEndTime = samples?.Samples.LastOrDefault()?.Time;
 
         if (tmEndTime.HasValue)
         {
-            return tmEndTime.Value + ghost.SampleData?.SamplePeriod;
+            return tmEndTime.Value + samples?.SamplePeriod;
         }
         
         return ghost.RaceTime; // TMO samples should be fixed instead

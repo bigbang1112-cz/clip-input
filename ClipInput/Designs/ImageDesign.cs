@@ -79,46 +79,37 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
     {
         var left = IsLeftSteer() ?? throw new Exception("Analog steer track build problem");
 
-        var image = GetClipInputFileRef(left ? "Left" : "Right", pressed);
+        var image = GetClipInputImage(left ? "Left" : "Right", pressed);
 
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        var block = CGameCtnMediaBlockImage.Create(effect, image);
+        var block = CreateImageBlock(effect, image);
 
         var key = GetDigitalSteerKeyframe(block, time);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
 
     public override CGameCtnMediaBlockImage InitiateDigitalAccel(TimeSingle time, bool pressed)
     {
-        var image = GetClipInputFileRef("Up", pressed);
+        var image = GetClipInputImage("Up", pressed);
 
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        var block = CGameCtnMediaBlockImage.Create(effect, image);
+        var block = CreateImageBlock(effect, image);
 
         var key = GetDigitalAccelKeyframe(block, time);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
 
     public override CGameCtnMediaBlockTriangles InitiateAnalogAccel(TimeSingle time, float value)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(accelerateRealVertexColors)
-            .WithTriangles(gasTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(accelerateRealVertexColors, gasTriangles);
 
         var key = GetAnalogAccelKeyframe(block, time, value);
 
@@ -129,28 +120,22 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
     public override CGameCtnMediaBlockImage InitiateDigitalBrake(TimeSingle time, bool pressed)
     {
-        var image = GetClipInputFileRef("Down", pressed);
+        var image = GetClipInputImage("Down", pressed);
 
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        var block = CGameCtnMediaBlockImage.Create(effect, image);
+        var block = CreateImageBlock(effect, image);
 
         var key = GetDigitalBrakeKeyframe(block, time);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
 
     public override CGameCtnMediaBlockTriangles InitiateAnalogBrake(TimeSingle time, float value)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(brakeRealVertexColors)
-            .WithTriangles(gasTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(brakeRealVertexColors, gasTriangles);
 
         var key = GetAnalogBrakeKeyframe(block, time, value);
 
@@ -161,18 +146,15 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
     public override CGameCtnMediaBlockImage InitiateActionSlot(TimeSingle time, int index, bool pressed, bool activated)
     {
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
         var num = index + 1 % 10;
 
-        var block = CGameCtnMediaBlockImage.Create(effect, GetClipInputFileRef(num.ToString(), pressed, activated));
+        var block = CreateImageBlock(effect, GetClipInputImage(num.ToString(), pressed, activated));
 
         var key = GetActionSlotKeyframe(block, time, index);
 
-        block.Effect.Keys.Add(key);
+        MediaTracker.GetEffectKeys(block).Add(key);
 
         return block;
     }
@@ -346,10 +328,7 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
     
     public override CGameCtnMediaBlockTriangles InitiateAnalogSteer(TimeInt32 time, float value)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(padVertexColors)
-            .WithTriangles(padTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(padVertexColors, padTriangles);
 
         var key = GetAnalogSteerKeyframe(block, time, value);
 
@@ -401,18 +380,15 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
     {
         var left = IsLeftSteer() ?? throw new Exception("Analog steer track build problem");
         
-        var image = GetClipInputFileRef("Pad" + (left ? "Left" : "Right"));
+        var image = GetClipInputImage("Pad" + (left ? "Left" : "Right"));
         
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        var block = CGameCtnMediaBlockImage.Create(effect, image);
+        var block = CreateImageBlock(effect, image);
 
-        var key = GetAnalogSteerBackKeyframe(time);
+        var key = GetAnalogSteerBackKeyframe(time.ToTimeInt32());
 
-        effect.Keys.Add(key);
+        effect.Keys!.Add(key);
 
         return block;
     }
@@ -456,36 +432,30 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
     public override CGameCtnMediaBlock? InitiateAnalogAccelBack(TimeSingle time)
     {
-        var image = GetClipInputFileRef("Analog");
+        var image = GetClipInputImage("Analog");
 
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        var block = CGameCtnMediaBlockImage.Create(effect, image);
+        var block = CreateImageBlock(effect, image);
 
-        var key = GetAnalogAccelBackKeyframe(time);
+        var key = GetAnalogAccelBackKeyframe(time.ToTimeInt32());
 
-        effect.Keys.Add(key);
+        effect.Keys!.Add(key);
 
         return block;
     }
 
     public override CGameCtnMediaBlock? InitiateAnalogBrakeBack(TimeSingle time)
     {
-        var image = GetClipInputFileRef("Analog");
+        var image = GetClipInputImage("Analog");
 
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        var block = CGameCtnMediaBlockImage.Create(effect, image);
+        var block = CreateImageBlock(effect, image);
 
-        var key = GetAnalogBrakeBackKeyframe(time);
+        var key = GetAnalogBrakeBackKeyframe(time.ToTimeInt32());
 
-        effect.Keys.Add(key);
+        effect.Keys!.Add(key);
 
         return block;
     }
@@ -528,36 +498,33 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
     public override void ApplyAnalogSteer(CGameCtnMediaBlockTriangles block, TimeSingle time, float value)
     {
-        block.Keys.Add(GetAnalogSteerKeyframe(block, time, value));
+        block.Keys.Add(GetAnalogSteerKeyframe(block, time.ToTimeInt32(), value));
     }
 
     public override CGameCtnMediaBlockImage InitiateMouse(TimeSingle time, bool leftClick, bool rightClick, Vec2 curPos, Vec2 offset)
     {
-        FileRef image;
+        PackDesc image;
 
         if (leftClick && rightClick)
         {
-            image = GetClipInputFileRef("Mouse_Both");
+            image = GetClipInputImage("Mouse_Both");
         }
         else if (leftClick)
         {
-            image = GetClipInputFileRef("Mouse_Left");
+            image = GetClipInputImage("Mouse_Left");
         }
         else if (rightClick)
         {
-            image = GetClipInputFileRef("Mouse_Right");
+            image = GetClipInputImage("Mouse_Right");
         }
         else
         {
-            image = GetClipInputFileRef("Mouse");
+            image = GetClipInputImage("Mouse");
         }
 
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        var block = CGameCtnMediaBlockImage.Create(effect, image);
+        var block = CreateImageBlock(effect, image);
 
         ApplyMouse(block, time, curPos, offset);
 
@@ -590,20 +557,16 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
     public override void ApplyMouse(CGameCtnMediaBlockImage block, TimeSingle time, Vec2 curPos, Vec2 offset)
     {
-        block.Effect.Keys.Add(GetMouseKeyframe(block, time, curPos, offset));
+        MediaTracker.GetEffectKeys(block).Add(GetMouseKeyframe(block, time, curPos, offset));
     }
     
     private CGameCtnMediaBlockImage InitiateGenericKey(string imageName, TimeSingle time, bool pressed, Vec2 position, Vec2 scale)
     {
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Interpolated()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect(interpolated: true);
 
-        var block = CGameCtnMediaBlockImage.Create(effect, GetClipInputFileRef(imageName, pressed));
+        var block = CreateImageBlock(effect, GetClipInputImage(imageName, pressed));
 
-        block.Effect.Keys.Add(new CControlEffectSimi.Key
+        MediaTracker.GetEffectKeys(block).Add(new CControlEffectSimi.Key
         {
             Time = time + config.StartOffset,
             Depth = 0,
@@ -646,9 +609,18 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
         return InitiateGenericKey("SecondaryRespawn", time, pressed, GetSecondaryRespawnPos(Config), GetSecondaryRespawnScale(Config));
     }
 
-    private readonly Dictionary<(string, bool, bool), FileRef> imageCache = [];
+    private readonly Dictionary<(string, bool, bool), PackDesc> imageCache = [];
 
-    private FileRef GetClipInputFileRef(string imageName, bool pressed = false, bool activated = false)
+    private static CGameCtnMediaBlockImage CreateImageBlock(CControlEffectSimi effect, PackDesc image)
+    {
+        return CGameCtnMediaBlockImage.Create()
+            .WithEffect(effect)
+            .WithImage(image)
+            .ForTMF()
+            .Build();
+    }
+
+    private PackDesc GetClipInputImage(string imageName, bool pressed = false, bool activated = false)
     {
         if (imageCache.TryGetValue((imageName, pressed, activated), out var value))
         {
@@ -657,7 +629,7 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
         var imgName = imageName + (pressed || activated ? $"_On{(pressed ? "" : "2")}" : "");
 
-        value = GetFileRefImagePath(@$"{Constants.MediaTrackerSkinsFolder}\{Skin.Name}\{imgName}",
+        value = GetImagePackDesc(@$"{Constants.MediaTrackerSkinsFolder}\{Skin.Name}\{imgName}",
             $"https://gbx.bigbang1112.cz/assets/tools/clip-input/images/{Skin.Name.ToLowerInvariant()}/{imgName}");
 
         imageCache.Add((imageName, pressed, activated), value);

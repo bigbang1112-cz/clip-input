@@ -39,7 +39,7 @@ class SteerValueBuilder : SteerBuilderBase
 
         var block = startsWithKeyboard
             ? null
-            : InitiateAnalogSteer(earliestInputTime, value: 0);
+            : InitiateAnalogSteer(earliestInputTime.ToTimeInt32(), value: 0);
 
         var prevSteerInput = default(IInput);
         var prevValue = default(float?);
@@ -111,20 +111,18 @@ class SteerValueBuilder : SteerBuilderBase
     /// <returns></returns>
     private CGameCtnMediaBlockText InitiateAnalogSteer(TimeInt32 time, float value)
     {
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        var block = CGameCtnMediaBlockText.Create(effect)
+        var block = CGameCtnMediaBlockText.Create()
+            .WithEffect(effect)
             .WithText(string.Format(config.AnalogValueTextFormat, value.ToString(config.AnalogValueNumberFormat, config.Formatting)))
             .WithColor(config.AnalogSteerValueColor)
-            .ForTMUF()
+            .ForTMF()
             .Build();
 
         var key = GetAnalogKeyframe(time);
 
-        effect.Keys.Add(key);
+        effect.Keys!.Add(key);
 
         return block;
     }

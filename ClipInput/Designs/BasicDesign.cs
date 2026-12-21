@@ -235,10 +235,7 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
     public override CGameCtnMediaBlockTriangles InitiateDigitalSteer(TimeSingle time, bool pressed)
     {
         // spawn keyboard left/right key
-        var block = CGameCtnMediaBlockTriangles2D.Create(pressed ? keySteerVertexColorsOn : keyVertexColorsOff)
-            .WithTriangles(keyTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(pressed ? keySteerVertexColorsOn : keyVertexColorsOff, keyTriangles);
 
         var key = GetDigitalSteerKeyframe(block, time);
 
@@ -249,10 +246,7 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
 
     public override CGameCtnMediaBlockTriangles InitiateDigitalAccel(TimeSingle time, bool pressed)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(pressed ? keyAccelVertexColorsOn : keyVertexColorsOff)
-            .WithTriangles(keyTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(pressed ? keyAccelVertexColorsOn : keyVertexColorsOff, keyTriangles);
 
         var key = GetDigitalAccelKeyframe(block, time);
 
@@ -263,10 +257,7 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
 
     public override CGameCtnMediaBlockTriangles InitiateAnalogAccel(TimeSingle time, float value)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(accelerateRealVertexColors)
-            .WithTriangles(gasTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(accelerateRealVertexColors, gasTriangles);
 
         var key = GetAnalogAccelKeyframe(block, time, value);
 
@@ -277,10 +268,7 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
 
     public override CGameCtnMediaBlockTriangles InitiateDigitalBrake(TimeSingle time, bool pressed)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(pressed ? keyBrakeVertexColorsOn : keyVertexColorsOff)
-            .WithTriangles(keyTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(pressed ? keyBrakeVertexColorsOn : keyVertexColorsOff, keyTriangles);
 
         var key = GetDigitalBrakeKeyframe(block, time);
 
@@ -291,10 +279,7 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
 
     public override CGameCtnMediaBlockTriangles InitiateAnalogBrake(TimeSingle time, float value)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(brakeRealVertexColors)
-            .WithTriangles(gasTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(brakeRealVertexColors, gasTriangles);
 
         var key = GetAnalogBrakeKeyframe(block, time, value);
 
@@ -305,10 +290,7 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
 
     public override CGameCtnMediaBlockTriangles InitiateActionSlot(TimeSingle time, int index, bool pressed, bool activated)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(pressed ? keyAccelVertexColorsOn : keyVertexColorsOff)
-            .WithTriangles(keyTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(pressed ? keyAccelVertexColorsOn : keyVertexColorsOff, keyTriangles);
 
         var key = GetActionSlotKeyframe(block, time, index);
 
@@ -503,10 +485,7 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
 
     public override CGameCtnMediaBlockTriangles InitiateAnalogSteer(TimeInt32 time, float value)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(padVertexColors)
-            .WithTriangles(padTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(padVertexColors, padTriangles);
 
         var key = GetAnalogSteerKeyframe(block, time, value);
 
@@ -563,7 +542,7 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
 
     public override void ApplyAnalogSteer(CGameCtnMediaBlockTriangles block, TimeSingle time, float value)
     {
-        block.Keys.Add(GetAnalogSteerKeyframe(block, time, value));
+        block.Keys.Add(GetAnalogSteerKeyframe(block, time.ToTimeInt32(), value));
     }
 
     public override CGameCtnMediaBlock? InitiateActionSlotNum(TimeSingle timeStart, TimeInt32 timeEnd, int index)
@@ -583,8 +562,8 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
         var pos = (x + 0.005f, y + 0.02f);
 
         var effect = CControlEffectSimi.Create()
-            .Centered()
-            .WithKeys([
+            .WithCentered(true)
+            .WithKeys(
                 new CControlEffectSimi.Key
                 {
                     Time = timeStart,
@@ -599,14 +578,15 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
                     Scale = config.ActionKeysScale * 2,
                     Position = pos
                 }
-            ])
-            .ForTMUF()
+            )
+            .ForTMF()
             .Build();
 
-        return CGameCtnMediaBlockText.Create(effect)
+        return CGameCtnMediaBlockText.Create()
+            .WithEffect(effect)
             .WithText(string.Format(config.ActionKeysTextFormat, slot))
             .WithColor(config.ActionKeysTextColor)
-            .ForTMUF()
+            .ForTMF()
             .Build();
     }
 
@@ -627,10 +607,7 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
             colors = mouseRightClickVertexColors;
         }
 
-        var block = CGameCtnMediaBlockTriangles2D.Create(colors)
-            .WithTriangles(mouseTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(colors, mouseTriangles);
 
         ApplyMouse(block, time, curPos, offset);
 
@@ -646,7 +623,9 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
             var x = Math.Clamp(curPos.X - offset.X, -2000, 2000);
             var y = Math.Clamp(curPos.Y - offset.Y, -1000, 1000);
 
-            positions[i] = (mousePositions[i] + new Vec2(x, y) * 0.0002f) * (config.GetAspectRatio(), 1) * config.MouseScale + config.MousePos;
+            var vertex = mousePositions[i];
+            var position = (new Vec2(vertex.X, vertex.Y) + new Vec2(x, y) * 0.0002f) * (config.GetAspectRatio(), 1) * config.MouseScale + config.MousePos;
+            positions[i] = new Vec3(position.X, position.Y, vertex.Z);
         }
 
         return new CGameCtnMediaBlockTriangles.Key(block)
@@ -663,23 +642,20 @@ public class BasicDesign : Design<BasicDesignSkin, CGameCtnMediaBlockTriangles, 
 
     private CGameCtnMediaBlockText InitiateGenericKey(string text, TimeSingle time, bool pressed, Vec2 position, Vec2 scale)
     {
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Interpolated()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect(interpolated: true);
 
         var color = pressed
             ? new Vec3(Config.ActiveColor.X, Config.ActiveColor.Y, Config.ActiveColor.Z)
             : new Vec3(Config.InactiveColor.X, Config.InactiveColor.Y, Config.InactiveColor.Z);
 
-        var block = CGameCtnMediaBlockText.Create(effect)
+        var block = CGameCtnMediaBlockText.Create()
+            .WithEffect(effect)
             .WithColor(color)
             .WithText($"$n$o{text}")
-            .ForTMUF()
+            .ForTMF()
             .Build();
 
-        block.Effect.Keys.Add(new CControlEffectSimi.Key
+        MediaTracker.GetEffectKeys(block).Add(new CControlEffectSimi.Key
         {
             Time = time + config.StartOffset,
             Depth = 0,
