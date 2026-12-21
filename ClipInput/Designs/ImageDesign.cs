@@ -438,7 +438,7 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
         var block = CreateImageBlock(effect, image);
 
-        var key = GetAnalogAccelBackKeyframe(time.ToTimeInt32());
+        var key = GetAnalogAccelBackKeyframe(time);
 
         effect.Keys!.Add(key);
 
@@ -453,14 +453,14 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
         var block = CreateImageBlock(effect, image);
 
-        var key = GetAnalogBrakeBackKeyframe(time.ToTimeInt32());
+        var key = GetAnalogBrakeBackKeyframe(time);
 
         effect.Keys!.Add(key);
 
         return block;
     }
 
-    private CControlEffectSimi.Key GetAnalogAccelBackKeyframe(TimeInt32 time)
+    private CControlEffectSimi.Key GetAnalogAccelBackKeyframe(TimeSingle time)
     {
         var aspectRatio = config.GetAspectRatio();
         
@@ -471,14 +471,14 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
         return new CControlEffectSimi.Key
         {
-            Time = time.ToTimeSingle() + config.StartOffset,
+            Time = time,
             Position = new Vec2(x, y),
             Scale = new Vec2(scaleX, scaleY),
             Depth = 0.6f
         };
     }
 
-    private CControlEffectSimi.Key GetAnalogBrakeBackKeyframe(TimeInt32 time)
+    private CControlEffectSimi.Key GetAnalogBrakeBackKeyframe(TimeSingle time)
     {
         var aspectRatio = config.GetAspectRatio();
 
@@ -489,7 +489,7 @@ public class ImageDesign(ClipInputConfig config) : Design<ImageDesignSkin, CGame
 
         return new CControlEffectSimi.Key
         {
-            Time = time.ToTimeSingle() + config.StartOffset,
+            Time = time,
             Position = new Vec2(x, y),
             Scale = new Vec2(scaleX, scaleY),
             Depth = 0.6f

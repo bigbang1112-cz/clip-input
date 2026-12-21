@@ -13,7 +13,7 @@ class AccelBuilder : GasBuilder<Accelerate, AccelerateReal>
         design = config.Design;
     }
 
-    protected override void ApplyAnalog(CGameCtnMediaBlock block, TimeInt32 time, float value)
+    protected override void ApplyAnalog(CGameCtnMediaBlock block, TimeSingle time, float value)
     {
         design.ApplyAnalogAccel(block, time, value);
     }

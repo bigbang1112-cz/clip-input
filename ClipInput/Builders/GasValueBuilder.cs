@@ -1,4 +1,4 @@
-﻿using GBX.NET;
+using GBX.NET;
 using GBX.NET.Engines.Control;
 using GBX.NET.Engines.Game;
 using GBX.NET.Inputs;
@@ -8,12 +8,10 @@ namespace ClipInput.Builders;
 
 abstract class GasValueBuilder<TDigital, TAnalog> : GasBuilderBase<TDigital, TAnalog> where TDigital : IInputState where TAnalog : IInputReal
 {
-    private readonly IReadOnlyCollection<IInput> inputs;
     private readonly ClipInputConfig config;
 
     public GasValueBuilder(IReadOnlyCollection<IInput> inputs, ClipInputConfig config) : base(inputs, config)
     {
-        this.inputs = inputs;
         this.config = config;
     }
 
@@ -24,87 +22,22 @@ abstract class GasValueBuilder<TDigital, TAnalog> : GasBuilderBase<TDigital, TAn
 
     public override IEnumerable<CGameCtnMediaBlock> BuildBlocks(TimeInt32? blockEndTime, TimeInt32? inputEndTime)
     {
-        var analogOnly = IsAnalogOnly();
-        var digitalOnly = analogOnly && IsAnalogGasDigitalOnly();
+        CGameCtnMediaBlockText? block = null;
 
-        if (digitalOnly)
+        foreach (var state in GetPedalStates(blockEndTime, inputEndTime))
         {
-            yield break;
-        }
-        
-        var initialGasHappenedAt = default(TimeInt32?);
-        var initialGasSolved = false;
-
-        var startsWithDigital = !analogOnly && StartsWithDigitalGas();
-        var earliestInputTime = GetFirstInputTime();
-
-        var block = startsWithDigital
-            ? null
-            : InitiateAnalog(earliestInputTime + config.StartOffset, value: 0);
-
-        var isPrevDigital = startsWithDigital;
-
-        foreach (var input in inputs)
-        {
-            // This is a solution to analog bindings which occur at maximum value at the start of the replay.
-            if (SkipInitialGasAtSameTick(input, ref initialGasHappenedAt, ref initialGasSolved))
-            {
-                continue;
-            }
-            //
-
-            if (block is not null && input is TDigital)
-            {
-                CloseState(block, input.Time);
-
-                yield return block;
-
-                block = null;
-                isPrevDigital = true;
-
-                continue;
-            }
-
-            if (input.Time == inputEndTime && input is FakeFinishLine && !isPrevDigital) // End of race input reset
-            {
-                var zeroingInstance = ApplyAnalog(block, new Gas(input.Time, 0));
-
-                if (block is not null)
-                {
-                    yield return block;
-                }
-
-                block = zeroingInstance;
-
-                continue;
-            }
-
-            if (input is not TAnalog and not Gas)
-            {
-                continue;
-            }
-
-            isPrevDigital = false;
-
-            var newBlockInstance = ApplyAnalog(block, (IInputReal)input);
-
-            if (newBlockInstance is null)
-            {
-                continue; // growing effect
-            }
-
             if (block is not null)
             {
+                CloseState(block, state.Time);
                 yield return block;
             }
 
-            block = newBlockInstance;
+            block = state.IsDigital ? null : InitiateAnalog(state.Time, state.Value);
         }
 
         if (block is not null && blockEndTime.HasValue)
         {
             CloseState(block, blockEndTime.Value);
-
             yield return block;
         }
     }
@@ -120,49 +53,12 @@ abstract class GasValueBuilder<TDigital, TAnalog> : GasBuilderBase<TDigital, TAn
             .ForTMF()
             .Build();
 
-        var key = GetAnalogKeyframe(time.ToTimeInt32());
-
-        effect.Keys!.Add(key);
+        effect.Keys!.Add(GetAnalogKeyframe(time));
 
         return block;
     }
 
-    private CGameCtnMediaBlockText? ApplyAnalog(CGameCtnMediaBlockText? block, IInputReal input)
-    {
-        var val = input.GetValue();
-
-        if (block is not null)
-        {
-            CloseState(block, input.Time);
-        }
-
-        if (this is AccelValueBuilder && val < 0)
-        {
-            val = 0;
-        }
-
-        if (this is BrakeValueBuilder)
-        {
-            if (input is Gas)
-            {
-                val = val >= 0 ? 0 : -val;
-            }
-            else if (input is BrakeReal)
-            {
-                val = val <= 0 ? 0 : val;
-            }
-        }
-
-        return InitiateAnalog(input.Time, val);
-    }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="time">Actual time without an applied <see cref="ClipInputConfig.StartOffset"/>.</param>
-    /// <param name="value"></param>
-    /// <returns></returns>
-    private CControlEffectSimi.Key GetAnalogKeyframe(TimeInt32 time)
+    private CControlEffectSimi.Key GetAnalogKeyframe(TimeSingle time)
     {
         var aspectRatio = config.GetAspectRatio();
 
@@ -171,7 +67,7 @@ abstract class GasValueBuilder<TDigital, TAnalog> : GasBuilderBase<TDigital, TAn
 
         return new CControlEffectSimi.Key
         {
-            Time = time.ToTimeSingle() + config.StartOffset,
+            Time = time + config.StartOffset,
             Position = (x, y),
             Scale = AnalogValueScale * config.PrimaryScale,
             Depth = 0
