@@ -31,12 +31,14 @@ public interface IDesign
     CGameCtnMediaBlock InitiateAnalogAccel(TimeSingle time, float value);
     IKey GetAnalogAccelKeyframe(CGameCtnMediaBlock block, TimeSingle time, float value);
     void ApplyAnalogAccel(CGameCtnMediaBlock block, TimeInt32 time, float val);
+    internal void ApplyAnalogAccel(CGameCtnMediaBlock block, TimeSingle time, float val) => ApplyAnalogAccel(block, time.ToTimeInt32(), val);
 
     CGameCtnMediaBlock InitiateDigitalBrake(TimeSingle time, bool pressed);
     IKey GetDigitalBrakeKeyframe(CGameCtnMediaBlock block, TimeSingle time);
     CGameCtnMediaBlock InitiateAnalogBrake(TimeSingle time, float value);
     IKey GetAnalogBrakeKeyframe(CGameCtnMediaBlock block, TimeSingle time, float value);
     void ApplyAnalogBrake(CGameCtnMediaBlock block, TimeInt32 time, float value);
+    internal void ApplyAnalogBrake(CGameCtnMediaBlock block, TimeSingle time, float value) => ApplyAnalogBrake(block, time.ToTimeInt32(), value);
 
     CGameCtnMediaBlock InitiateActionSlot(TimeSingle time, int index, bool pressed, bool activated);
     IKey GetActionSlotKeyframe(CGameCtnMediaBlock block, TimeSingle time, int index);
@@ -160,12 +162,14 @@ public abstract class Design<TSkin, TDigitalBlock, TDigitalKeyframe, TAnalogBloc
     CGameCtnMediaBlock IDesign.InitiateAnalogAccel(TimeSingle time, float value) => InitiateAnalogAccel(time, value);
     IKey IDesign.GetAnalogAccelKeyframe(CGameCtnMediaBlock block, TimeSingle time, float value) => GetAnalogAccelKeyframe((TAnalogBlock)block, time, value);
     void IDesign.ApplyAnalogAccel(CGameCtnMediaBlock block, TimeInt32 time, float value) => ApplyAnalogAccel((TAnalogBlock)block, time, value);
+    void IDesign.ApplyAnalogAccel(CGameCtnMediaBlock block, TimeSingle time, float value) => ApplyAnalogAccel((TAnalogBlock)block, time, value);
 
     CGameCtnMediaBlock IDesign.InitiateDigitalBrake(TimeSingle time, bool pressed) => InitiateDigitalBrake(time, pressed);
     IKey IDesign.GetDigitalBrakeKeyframe(CGameCtnMediaBlock block, TimeSingle time) => GetDigitalBrakeKeyframe((TDigitalBlock)block, time);
     CGameCtnMediaBlock IDesign.InitiateAnalogBrake(TimeSingle time, float value) => InitiateAnalogBrake(time, value);
     IKey IDesign.GetAnalogBrakeKeyframe(CGameCtnMediaBlock block, TimeSingle time, float value) => GetAnalogBrakeKeyframe((TAnalogBlock)block, time, value);
     void IDesign.ApplyAnalogBrake(CGameCtnMediaBlock block, TimeInt32 time, float value) => ApplyAnalogBrake((TAnalogBlock)block, time, value);
+    void IDesign.ApplyAnalogBrake(CGameCtnMediaBlock block, TimeSingle time, float value) => ApplyAnalogBrake((TAnalogBlock)block, time, value);
     
     CGameCtnMediaBlock IDesign.InitiateAnalogSteer(TimeInt32 time, float value) => InitiateAnalogSteer(time, value);
     IKey IDesign.GetAnalogSteerKeyframe(CGameCtnMediaBlock block, TimeInt32 time, float value) => GetAnalogSteerKeyframe((TAnalogBlock)block, time, value);

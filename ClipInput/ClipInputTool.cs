@@ -108,7 +108,8 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
                 continue;
             }
 
-            longestTime ??= inputs.Last().Time + TimeInt32.FromSeconds(1);
+            var displayInputs = replayInputs ?? inputs;
+            longestTime ??= displayInputs.Last().Time - GetRaceStartTime(displayInputs) + TimeInt32.FromSeconds(1);
 
             ghostWraps.Add(new(inputs, ghost));
         }
@@ -179,18 +180,30 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
         var inputs = replayInputs ?? ghost.Inputs;
         var inputEndTime = validationGhost?.EventsDuration ?? ghost.Object?.EventsDuration;
 
-        var fakeIsRaceRunning = inputs.OfType<FakeIsRaceRunning>().FirstOrDefault();
+        var raceStartTime = GetRaceStartTime(inputs);
 
-        if (fakeIsRaceRunning.Time.TotalMilliseconds == ushort.MaxValue)
+        if (raceStartTime != TimeInt32.Zero)
         {
-            inputs = inputs.Select(input => input.WithTime(input.Time - fakeIsRaceRunning.Time)).ToList();
+            inputs = inputs.Select(input => input.WithTime(input.Time - raceStartTime)).ToList();
+
+            if (inputEndTime is not null)
+            {
+                var finishTime = inputEndTime.Value;
+                var finishEvents = inputs.OfType<FakeFinishLine>();
+
+                if (!finishEvents.Any(finish => finish.Time == finishTime)
+                    && finishEvents.Any(finish => finish.Time == finishTime - raceStartTime))
+                {
+                    inputEndTime = finishTime - raceStartTime;
+                }
+            }
         }
 
         if (validationGhost?.Validate_ExeVersion == "TmNations" && inputEndTime.HasValue)
         {
-            var inputList = inputs.ToList();
-            inputList.Add(new FakeFinishLine(inputEndTime.Value, Data: 1));
-            inputs = inputList;
+            inputs = inputs.Append(new FakeFinishLine(inputEndTime.Value, Data: 1))
+                .OrderBy(input => input.Time)
+                .ToList();
         }
 
         var inputTrackBuilder = new InputTrackBuilder(Config, tracks, inputs, endTime, inputEndTime > TimeInt32.Zero ? inputEndTime.Value : null);
@@ -250,6 +263,11 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
         inputTrackBuilder.Add<SecondaryRespawnBuilder>(Config.Dictionary.MediaTrackerTrackSecondaryRespawn);
 
         inputTrackBuilder.AddActionKeys(ghost.Object?.PlayerInputs?.FirstOrDefault()?.Version);
+    }
+
+    private static TimeInt32 GetRaceStartTime(IReadOnlyCollection<IInput> inputs)
+    {
+        return inputs.OfType<FakeIsRaceRunning>().FirstOrDefault().Time;
     }
 
     private bool IsManiaPlanet()

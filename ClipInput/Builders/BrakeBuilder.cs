@@ -13,7 +13,7 @@ class BrakeBuilder : GasBuilder<Brake, BrakeReal>
         design = config.Design;
     }
 
-    protected override void ApplyAnalog(CGameCtnMediaBlock block, TimeInt32 time, float value)
+    protected override void ApplyAnalog(CGameCtnMediaBlock block, TimeSingle time, float value)
     {
         design.ApplyAnalogBrake(block, time, value);
     }
