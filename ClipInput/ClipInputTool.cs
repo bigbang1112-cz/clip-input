@@ -108,8 +108,7 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
                 continue;
             }
 
-            var displayInputs = replayInputs ?? inputs;
-            longestTime ??= displayInputs.Last().Time - GetRaceStartTime(displayInputs) + TimeInt32.FromSeconds(1);
+            longestTime ??= inputs.Last().Time + TimeInt32.FromSeconds(1);
 
             ghostWraps.Add(new(inputs, ghost));
         }
@@ -180,23 +179,11 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
         var inputs = replayInputs ?? ghost.Inputs;
         var inputEndTime = validationGhost?.EventsDuration ?? ghost.Object?.EventsDuration;
 
-        var raceStartTime = GetRaceStartTime(inputs);
+        var fakeIsRaceRunning = inputs.OfType<FakeIsRaceRunning>().FirstOrDefault();
 
-        if (raceStartTime != TimeInt32.Zero)
+        if (fakeIsRaceRunning.Time.TotalMilliseconds == ushort.MaxValue)
         {
-            inputs = inputs.Select(input => input.WithTime(input.Time - raceStartTime)).ToList();
-
-            if (inputEndTime is not null)
-            {
-                var finishTime = inputEndTime.Value;
-                var finishEvents = inputs.OfType<FakeFinishLine>();
-
-                if (!finishEvents.Any(finish => finish.Time == finishTime)
-                    && finishEvents.Any(finish => finish.Time == finishTime - raceStartTime))
-                {
-                    inputEndTime = finishTime - raceStartTime;
-                }
-            }
+            inputs = inputs.Select(input => input.WithTime(input.Time - fakeIsRaceRunning.Time)).ToList();
         }
 
         if (validationGhost?.Validate_ExeVersion == "TmNations" && inputEndTime.HasValue)
@@ -263,11 +250,6 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
         inputTrackBuilder.Add<SecondaryRespawnBuilder>(Config.Dictionary.MediaTrackerTrackSecondaryRespawn);
 
         inputTrackBuilder.AddActionKeys(ghost.Object?.PlayerInputs?.FirstOrDefault()?.Version);
-    }
-
-    private static TimeInt32 GetRaceStartTime(IReadOnlyCollection<IInput> inputs)
-    {
-        return inputs.OfType<FakeIsRaceRunning>().FirstOrDefault().Time;
     }
 
     private bool IsManiaPlanet()
