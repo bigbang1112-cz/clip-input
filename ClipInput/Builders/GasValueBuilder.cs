@@ -111,20 +111,18 @@ abstract class GasValueBuilder<TDigital, TAnalog> : GasBuilderBase<TDigital, TAn
 
     private CGameCtnMediaBlockText InitiateAnalog(TimeSingle time, float value)
     {
-        var effect = CControlEffectSimi.Create()
-            .Centered()
-            .ForTMUF()
-            .Build();
+        var effect = MediaTracker.CreateCenteredEffect();
 
-        var block = CGameCtnMediaBlockText.Create(effect)
+        var block = CGameCtnMediaBlockText.Create()
+            .WithEffect(effect)
             .WithText(string.Format(config.AnalogValueTextFormat, value.ToString(config.AnalogValueNumberFormat, config.Formatting)))
             .WithColor(AnalogValueColor)
-            .ForTMUF()
+            .ForTMF()
             .Build();
 
-        var key = GetAnalogKeyframe(time);
+        var key = GetAnalogKeyframe(time.ToTimeInt32());
 
-        effect.Keys.Add(key);
+        effect.Keys!.Add(key);
 
         return block;
     }

@@ -1,5 +1,4 @@
-﻿using GBX.NET.Engines.Control;
-using GBX.NET.Engines.Game;
+﻿using GBX.NET.Engines.Game;
 using GBX.NET.Inputs;
 using TmEssentials;
 
@@ -52,15 +51,13 @@ abstract class GenericKeyTapBuilder<T> : BlockBuilder where T : struct, IInput
             var curTime = input.Value.Time.ToTimeSingle() + config.StartOffset;
 
             var pressedBlock = Initiate(curTime, pressed: true);
-            var pressedEffect = GetEffectFromBlock(pressedBlock);
             CloseState(pressedBlock, pressEnd);
-            pressedEffect.Keys.Last().Opacity = 0;
+            MediaTracker.GetEffectKeys(pressedBlock)[^1].Opacity = 0;
             yield return pressedBlock;
 
             var releasedBlock = Initiate(curTime, pressed: false);
-            var releasedEffect = GetEffectFromBlock(releasedBlock);
             CloseState(releasedBlock, pressEnd);
-            releasedEffect.Keys.First().Opacity = 0.5f;
+            MediaTracker.GetEffectKeys(releasedBlock)[0].Opacity = 0.5f;
 
             CloseState(releasedBlock, nextInput.Time);
             yield return releasedBlock;
@@ -78,15 +75,13 @@ abstract class GenericKeyTapBuilder<T> : BlockBuilder where T : struct, IInput
         var lastCurTime = input.Value.Time.ToTimeSingle() + config.StartOffset;
 
         var lastPressedBlock = Initiate(lastCurTime, pressed: true);
-        var lastPressedEffect = GetEffectFromBlock(lastPressedBlock);
         CloseState(lastPressedBlock, lastPressEnd);
-        lastPressedEffect.Keys.Last().Opacity = 0;
+        MediaTracker.GetEffectKeys(lastPressedBlock)[^1].Opacity = 0;
         yield return lastPressedBlock;
 
         var lastReleasedBlock = Initiate(lastCurTime, pressed: false);
-        var lastReleasedEffect = GetEffectFromBlock(lastReleasedBlock);
         CloseState(lastReleasedBlock, lastPressEnd);
-        lastReleasedEffect.Keys.First().Opacity = 0;
+        MediaTracker.GetEffectKeys(lastReleasedBlock)[0].Opacity = 0;
 
         if (blockEndTime.HasValue)
         {
@@ -95,11 +90,4 @@ abstract class GenericKeyTapBuilder<T> : BlockBuilder where T : struct, IInput
 
         yield return lastReleasedBlock;
     }
-
-    private static CControlEffectSimi GetEffectFromBlock(CGameCtnMediaBlock block) => block switch
-    {
-        CGameCtnMediaBlockText blockText => blockText.Effect,
-        CGameCtnMediaBlockImage blockImage => blockImage.Effect,
-        _ => throw new NotSupportedException(block.GetType().Name + " is not supported for key taps."),
-    };
 }

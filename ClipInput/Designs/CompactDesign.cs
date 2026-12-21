@@ -131,10 +131,7 @@ public class CompactDesign : BasicDesign
 
     public override CGameCtnMediaBlockTriangles InitiateAnalogSteer(TimeInt32 time, float value)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(padVertexColors)
-            .WithTriangles(padTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(padVertexColors, padTriangles);
 
         var key = GetAnalogSteerKeyframe(block, time, value);
 
@@ -184,10 +181,7 @@ public class CompactDesign : BasicDesign
 
     public override CGameCtnMediaBlockTriangles InitiateDigitalAccel(TimeSingle time, bool pressed)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(pressed ? accelVertexColorsOn : gasVertexColorsOff)
-            .WithTriangles(triangle)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(pressed ? accelVertexColorsOn : gasVertexColorsOff, triangle);
 
         var key = GetDigitalAccelKeyframe(block, time);
 
@@ -227,10 +221,7 @@ public class CompactDesign : BasicDesign
 
     public override CGameCtnMediaBlockTriangles InitiateAnalogAccel(TimeSingle time, float value)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(accelRealVertexColors)
-            .WithTriangles(gasTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(accelRealVertexColors, gasTriangles);
 
         var key = GetAnalogAccelKeyframe(block, time, value);
 
@@ -275,10 +266,7 @@ public class CompactDesign : BasicDesign
 
     public override CGameCtnMediaBlockTriangles InitiateAnalogBrake(TimeSingle time, float value)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(brakeRealVertexColors)
-            .WithTriangles(gasTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(brakeRealVertexColors, gasTriangles);
 
         var key = GetAnalogBrakeKeyframe(block, time, value);
 
@@ -323,10 +311,7 @@ public class CompactDesign : BasicDesign
 
     public override CGameCtnMediaBlockTriangles InitiateDigitalBrake(TimeSingle time, bool pressed)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(pressed ? brakeVertexColorsOn : gasVertexColorsOff)
-            .WithTriangles(triangle)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(pressed ? brakeVertexColorsOn : gasVertexColorsOff, triangle);
 
         var key = GetDigitalBrakeKeyframe(block, time);
 
@@ -366,10 +351,7 @@ public class CompactDesign : BasicDesign
 
     public override CGameCtnMediaBlockTriangles InitiateDigitalSteer(TimeSingle time, bool pressed)
     {
-        var block = CGameCtnMediaBlockTriangles2D.Create(pressed ? steerVertexColorsOn : steerVertexColorsOff)
-            .WithTriangles(digitalSteerTriangles)
-            .ForTMUF()
-            .Build();
+        var block = MediaTracker.CreateTriangles2D(pressed ? steerVertexColorsOn : steerVertexColorsOff, digitalSteerTriangles);
 
         var key = GetDigitalSteerKeyframe(block, time);
 

@@ -1,7 +1,6 @@
 ﻿using GBX.NET.Engines.Control;
 using GBX.NET.Engines.Game;
 using GBX.NET.Inputs;
-using GbxToolAPI;
 using TmEssentials;
 
 namespace ClipInput.Builders;
@@ -50,33 +49,28 @@ abstract class BlockBuilder
                     Positions = trianglesBlock.Keys.Last().Positions // Takes the latest key
                 });
                 break;
-            case CGameCtnMediaBlockImage imageBlock:
-                CloneSimiKey(time, imageBlock.Effect);
-                break;
-            case CGameCtnMediaBlockText textBlock:
-                CloneSimiKey(time, textBlock.Effect);
+            case CGameCtnMediaBlockImage or CGameCtnMediaBlockText:
+                CloneSimiKey(time, MediaTracker.GetEffectKeys(block));
                 break;
             default:
                 throw new NotSupportedException("This MediaTracker block is not supported");
         }
     }
 
-    private void CloneSimiKey(TimeSingle time, CControlEffectSimi effect)
+    private void CloneSimiKey(TimeSingle time, List<CControlEffectSimi.Key> keys)
     {
-        var lastKey = effect.Keys.Last(); // Takes the latest key
+        var lastKey = keys[^1];
 
-        effect.Keys.Add(new CControlEffectSimi.Key()
+        keys.Add(new CControlEffectSimi.Key()
         {
             Time = time + config.StartOffset,
             Depth = lastKey.Depth,
-            IsContinuousEffect = lastKey.IsContinuousEffect,
             Opacity = lastKey.Opacity,
             Position = lastKey.Position,
             Rotation = lastKey.Rotation,
             Scale = lastKey.Scale,
-            U01 = lastKey.U01,
-            U02 = lastKey.U02,
-            U03 = lastKey.U03
+            ColorBlend = lastKey.ColorBlend,
+            Color = lastKey.Color
         });
     }
 }
