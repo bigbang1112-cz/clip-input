@@ -186,9 +186,9 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
 
         if (validationGhost?.Validate_ExeVersion == "TmNations" && inputEndTime.HasValue)
         {
-            var inputList = inputs.ToList();
-            inputList.Add(new FakeFinishLine(inputEndTime.Value, Data: 1));
-            inputs = inputList;
+            inputs = inputs.Append(new FakeFinishLine(inputEndTime.Value, Data: 1))
+                .OrderBy(input => input.Time)
+                .ToList();
         }
 
         var inputTrackBuilder = new InputTrackBuilder(Config, tracks, inputs, endTime, inputEndTime > TimeInt32.Zero ? inputEndTime.Value : null);
