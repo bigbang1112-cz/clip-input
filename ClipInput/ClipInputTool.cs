@@ -17,7 +17,6 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
 {
     private readonly CGameCtnReplayRecord? replay;
     private readonly CGameCtnGhost? validationGhost;
-    private readonly IReadOnlyCollection<IInput>? replayInputs;
     private readonly IReadOnlyCollection<Ghost> ghosts;
     private readonly TimeInt32 endTime;
 
@@ -27,8 +26,7 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
     {
         this.replay = replay;
         validationGhost = replay.GetValidationGhost();
-        replayInputs = validationGhost?.Inputs is { IsDefaultOrEmpty: false } inputs ? inputs : null;
-        (ghosts, endTime) = GetGhostsAndEndTime(replay.GetGhosts(), replayInputs);
+        (ghosts, endTime) = GetGhostsAndEndTime(replay.GetGhosts());
     }
 
     public ClipInputTool(CGameCtnGhost ghost) : this(Enumerable.Repeat(ghost, 1))
@@ -80,7 +78,7 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
         return "";
     }
 
-    private static (IReadOnlyCollection<Ghost>, TimeInt32 endTime) GetGhostsAndEndTime(IEnumerable<CGameCtnGhost> ghosts, IReadOnlyCollection<IInput>? replayInputs = null)
+    private static (IReadOnlyCollection<Ghost>, TimeInt32 endTime) GetGhostsAndEndTime(IEnumerable<CGameCtnGhost> ghosts)
     {
         var ghostWraps = new List<Ghost>();
 
@@ -101,7 +99,7 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
             }
 
             IReadOnlyCollection<IInput>? playerInputs = ghost.PlayerInputs?.FirstOrDefault()?.Inputs;
-            var inputs = playerInputs ?? replayInputs ?? ghost.GetDisplayInputs().ToArray();
+            var inputs = playerInputs ?? ghost.GetDisplayInputs().ToArray();
 
             if (inputs.Count == 0)
             {
@@ -176,8 +174,8 @@ public partial class ClipInputTool : ITool, IHasOutput<NodeFile<CGameCtnMediaCli
 
     private void GenerateGhostInputs(IList<CGameCtnMediaTrack> tracks, Ghost ghost)
     {
-        var inputs = replayInputs ?? ghost.Inputs;
-        var inputEndTime = validationGhost?.EventsDuration ?? ghost.Object?.EventsDuration;
+        var inputs = ghost.Inputs;
+        var inputEndTime = ghost.Object?.EventsDuration;
 
         var fakeIsRaceRunning = inputs.OfType<FakeIsRaceRunning>().FirstOrDefault();
 
